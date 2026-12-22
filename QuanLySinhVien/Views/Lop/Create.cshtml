@@ -1,0 +1,92 @@
+@model QuanLySinhVien.ViewModels.LopFormViewModel
+@{
+    ViewData["Title"] = "Thêm mới Lớp học";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="mb-0 fw-bold d-flex align-items-center">
+                    <i class="bi bi-mortarboard-fill me-2"></i>Thêm Mới Lớp Học
+                </h4>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="MaLop" class="form-label fw-semibold text-secondary">
+                                Mã Lớp <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-tag-fill text-muted"></i></span>
+                                <input asp-for="MaLop" class="form-control" placeholder="Ví dụ: CNTT-K20A" autofocus />
+                            </div>
+                            <span asp-validation-for="MaLop" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="TenLop" class="form-label fw-semibold text-secondary">
+                                Tên Lớp <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-mortarboard text-muted"></i></span>
+                                <input asp-for="TenLop" class="form-control" placeholder="Ví dụ: Công nghệ Thông tin K20A" />
+                            </div>
+                            <span asp-validation-for="TenLop" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="KhoaId" class="form-label fw-semibold text-secondary">
+                                Khoa trực thuộc <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-building text-muted"></i></span>
+                                <select asp-for="KhoaId" class="form-select" asp-items="Model.KhoaList">
+                                    <option value="">-- Chọn Khoa trực thuộc --</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="KhoaId" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NienKhoa" class="form-label fw-semibold text-secondary">Niên khóa</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-calendar-range text-muted"></i></span>
+                                <input asp-for="NienKhoa" class="form-control" placeholder="Ví dụ: 2022-2026" />
+                            </div>
+                            <span asp-validation-for="NienKhoa" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="CoVanHocTap" class="form-label fw-semibold text-secondary">Cố vấn học tập / Chủ nhiệm</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-person-badge text-muted"></i></span>
+                                <input asp-for="CoVanHocTap" class="form-control" placeholder="Ví dụ: TS. Nguyễn Thanh Sơn" />
+                            </div>
+                            <span asp-validation-for="CoVanHocTap" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">
+                            <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm">
+                            <i class="bi bi-check-circle me-1"></i>Lưu thông tin Lớp
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

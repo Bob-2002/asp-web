@@ -1,0 +1,58 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+}
+<aside class="app-sidebar shadow-lg" aria-label="Menu điều hướng chính">
+    <a class="sidebar-brand" asp-controller="Home" asp-action="Index">
+        <span class="sidebar-brand-icon">🎓</span>
+        <div class="sidebar-text">
+            <div class="fw-bold fs-6 lh-sm">QLSV Portal</div>
+            <div class="text-white-50" style="font-size: 0.7rem;">.NET 10 MVC</div>
+        </div>
+    </a>
+
+    <nav class="sidebar-nav">
+        <div class="sidebar-section-title">Tổng quan</div>
+        <a class="sidebar-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index" title="Dashboard">
+            <i class="bi bi-speedometer2"></i>
+            <span class="sidebar-text">Dashboard</span>
+        </a>
+
+        <div class="sidebar-section-title mt-3">Quản lý đào tạo</div>
+        <a class="sidebar-link @(currentController == "SinhVien" ? "active" : "")" asp-controller="SinhVien" asp-action="Index" title="Quản lý Sinh viên">
+            <i class="bi bi-people-fill"></i>
+            <span class="sidebar-text">Quản lý Sinh Viên</span>
+        </a>
+        <a class="sidebar-link @(currentController == "Lop" ? "active" : "")" asp-controller="Lop" asp-action="Index" title="Quản lý Lớp">
+            <i class="bi bi-mortarboard-fill"></i>
+            <span class="sidebar-text">Quản lý Lớp</span>
+        </a>
+        <a class="sidebar-link @(currentController == "Khoa" ? "active" : "")" asp-controller="Khoa" asp-action="Index" title="Quản lý Khoa">
+            <i class="bi bi-buildings-fill"></i>
+            <span class="sidebar-text">Quản lý Khoa</span>
+        </a>
+
+        <div class="sidebar-section-title mt-3">Truy cập nhanh</div>
+        <a class="sidebar-link" asp-controller="SinhVien" asp-action="Index" asp-route-hocLuc="hoc-bong" title="Sinh viên đạt học bổng">
+            <i class="bi bi-award-fill text-warning"></i>
+            <span class="sidebar-text">DS Học bổng</span>
+        </a>
+        <a class="sidebar-link" asp-controller="SinhVien" asp-action="Index" asp-route-hocLuc="canh-bao" title="Cảnh báo học vụ">
+            <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+            <span class="sidebar-text">Cảnh báo học vụ</span>
+        </a>
+        <a class="sidebar-link" asp-controller="SinhVien" asp-action="ExportCsv" title="Xuất Excel (CSV)">
+            <i class="bi bi-file-earmark-spreadsheet-fill text-success"></i>
+            <span class="sidebar-text">Xuất Excel (CSV)</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-danger-emphasis" title="Đăng xuất">
+                <i class="bi bi-box-arrow-right text-danger"></i>
+                <span class="sidebar-text text-danger fw-semibold">Đăng xuất</span>
+            </button>
+        </form>
+    </div>
+</aside>

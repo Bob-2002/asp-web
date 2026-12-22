@@ -1,0 +1,77 @@
+@model QuanLySinhVien.ViewModels.CsvImportResultViewModel
+@{
+    ViewData["Title"] = "Nhập Sinh viên từ CSV";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-success text-white py-3 d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 fw-bold d-flex align-items-center">
+                    <i class="bi bi-file-earmark-arrow-up-fill me-2"></i>Nhập Danh Sách Sinh Viên Từ CSV
+                </h4>
+                <a asp-action="DownloadImportTemplate" class="btn btn-light btn-sm rounded-pill fw-semibold">
+                    <i class="bi bi-download me-1"></i>Tải file mẫu (.csv)
+                </a>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="alert alert-info border-0 rounded-3 small mb-4">
+                    <div class="fw-bold mb-1"><i class="bi bi-info-circle-fill me-1"></i>Định dạng tệp CSV (9 cột theo thứ tự):</div>
+                    <code>MaSV,HoTen,NgaySinh,GioiTinh,Email,SoDienThoai,DiaChi,DiemTrungBinh,MaLop</code>
+                    <div class="mt-2 text-muted">
+                        • Ngày sinh hỗ trợ <code>dd/MM/yyyy</code> hoặc <code>yyyy-MM-dd</code> (tuổi từ 15 đến 100).<br />
+                        • Giới tính hợp lệ: <code>Nam</code>, <code>Nữ</code>, <code>Khác</code>. Điểm TB từ <code>0.0</code> đến <code>10.0</code>.<br />
+                        • <code>MaLop</code> phải khớp mã lớp đã có trong hệ thống (ví dụ: <code>CNTT-K20A</code>).
+                    </div>
+                </div>
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <form asp-action="ImportCsv" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-4">
+                        <label for="csvFile" class="form-label fw-semibold text-secondary">Chọn tệp CSV (UTF-8, tối đa 5MB)</label>
+                        <input type="file" name="csvFile" id="csvFile" accept=".csv" class="form-control" required />
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">
+                            <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+                        </a>
+                        <button type="submit" class="btn btn-success px-4 py-2 rounded-pill fw-semibold shadow-sm">
+                            <i class="bi bi-upload me-1"></i>Bắt đầu nhập dữ liệu
+                        </button>
+                    </div>
+                </form>
+
+                @if (Model.HasResults)
+                {
+                    <div class="mt-4 pt-4 border-top">
+                        <h6 class="fw-bold text-secondary mb-3">Kết quả xử lý</h6>
+                        <div class="d-flex gap-3 mb-3">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                                Thành công: @Model.ImportedCount dòng
+                            </span>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">
+                                Lỗi bỏ qua: @Model.FailedCount dòng
+                            </span>
+                        </div>
+
+                        @if (Model.Errors.Any())
+                        {
+                            <div class="alert alert-warning border-0 rounded-3 small mb-0">
+                                <div class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i>Chi tiết dòng lỗi:</div>
+                                <ul class="mb-0 ps-3">
+                                    @foreach (var err in Model.Errors)
+                                    {
+                                        <li>@err</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

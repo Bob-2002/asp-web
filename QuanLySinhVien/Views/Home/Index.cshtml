@@ -1,0 +1,609 @@
+@model QuanLySinhVien.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Bảng điều khiển & Phân tích";
+}
+
+<div class="container-fluid px-0">
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-speedometer2 text-primary me-2"></i>Bảng Điều Khiển &amp; Phân Tích Dữ Liệu
+            </h2>
+            <p class="text-muted mb-0">Hệ thống thông tin tổng quan, số liệu đào tạo và phân loại học lực sinh viên toàn trường.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="SinhVien" asp-action="ExportCsv" class="btn btn-outline-success shadow-sm rounded-pill px-3 fw-semibold">
+                <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>Xuất Excel
+            </a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="SinhVien" asp-action="Create" class="btn btn-primary shadow-sm rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-person-plus-fill me-1"></i>Thêm Sinh viên
+                </a>
+            }
+            <a asp-controller="SinhVien" asp-action="Index" class="btn btn-outline-primary shadow-sm rounded-pill px-3 fw-semibold">
+                <i class="bi bi-people me-1"></i>Quản lý Sinh viên
+            </a>
+        </div>
+    </div>
+
+    <!-- Row 1: 4 KPI Metric Cards -->
+    <div class="row g-3 mb-4">
+        <!-- Tổng Sinh Viên -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm text-white h-100" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); border-radius: 0.75rem;">
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-semibold opacity-75 mb-1">Tổng Sinh Viên</div>
+                        <h2 class="display-6 fw-bold mb-1" id="kpi-total-students">@Model.TotalStudents</h2>
+                        <a asp-controller="SinhVien" asp-action="Index" class="text-white small text-decoration-none opacity-75 d-inline-flex align-items-center mt-2">
+                            Xem chi tiết <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                        <i class="bi bi-mortarboard-fill fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tổng Khoa -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm text-white h-100" style="background: linear-gradient(135deg, #198754 0%, #146c43 100%); border-radius: 0.75rem;">
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-semibold opacity-75 mb-1">Tổng Khoa</div>
+                        <h2 class="display-6 fw-bold mb-1" id="kpi-total-faculties">@Model.TotalFaculties</h2>
+                        <a asp-controller="Khoa" asp-action="Index" class="text-white small text-decoration-none opacity-75 d-inline-flex align-items-center mt-2">
+                            Xem chi tiết <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                        <i class="bi bi-buildings-fill fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tổng Lớp Học -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm text-white h-100" style="background: linear-gradient(135deg, #0dcaf0 0%, #0891b2 100%); border-radius: 0.75rem;">
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-semibold opacity-75 mb-1">Tổng Lớp Học</div>
+                        <h2 class="display-6 fw-bold mb-1" id="kpi-total-classes">@Model.TotalClasses</h2>
+                        <a asp-controller="Lop" asp-action="Index" class="text-white small text-decoration-none opacity-75 d-inline-flex align-items-center mt-2">
+                            Xem chi tiết <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                        <i class="bi bi-people-fill fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Điểm TB Toàn Trường -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm shadow-hover text-dark h-100" style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%); border-radius: 0.75rem;">
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small fw-semibold opacity-75 mb-1">Điểm TB Toàn Trường</div>
+                        <h2 class="display-6 fw-bold mb-1" id="kpi-average-gpa">@Model.AverageGpa.ToString("0.00")</h2>
+                        <span class="small fw-semibold opacity-75 d-inline-block mt-2">
+                            Thang điểm 10 chuẩn
+                        </span>
+                    </div>
+                    <div class="bg-dark bg-opacity-10 rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                        <i class="bi bi-star-fill fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 1.5: Academic & Demographic Quick Insights -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <a asp-controller="SinhVien" asp-action="Index" asp-route-hocLuc="hoc-bong" class="text-decoration-none">
+                <div class="card border-0 shadow-sm shadow-hover h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 bg-success bg-opacity-10 text-success p-3">
+                                <i class="bi bi-award-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small fw-semibold">Đủ điều kiện Học bổng (GPA ≥ 8.5)</div>
+                                <div class="fs-4 fw-bold text-success">@Model.ScholarshipCount sinh viên</div>
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-right text-muted"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <a asp-controller="SinhVien" asp-action="Index" asp-route-hocLuc="canh-bao" class="text-decoration-none">
+                <div class="card border-0 shadow-sm shadow-hover h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 bg-danger bg-opacity-10 text-danger p-3">
+                                <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small fw-semibold">Cảnh báo học vụ (GPA &lt; 5.0)</div>
+                                <div class="fs-4 fw-bold text-danger">@Model.WarningCount sinh viên</div>
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-right text-muted"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center justify-content-between p-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
+                            <i class="bi bi-gender-ambiguous fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small fw-semibold">Cơ cấu Giới tính</div>
+                            <div class="fs-5 fw-bold">
+                                <span class="text-primary"><i class="bi bi-gender-male"></i> @Model.MaleCount Nam</span>
+                                <span class="mx-2 text-muted">•</span>
+                                <span class="text-danger"><i class="bi bi-gender-female"></i> @Model.FemaleCount Nữ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Visual Doughnut Chart & Grade Distribution Breakdown Table -->
+    <div class="row g-4 mb-4">
+        <!-- Left Column: Visual Chart.js Doughnut Chart -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="bi bi-pie-chart-fill text-primary me-2"></i>Biểu Đồ Phân Bố Học Lực
+                    </h5>
+                    <span class="badge bg-light text-secondary border">5 Xếp loại</span>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-center align-items-center p-4">
+                    @if (Model.TotalStudents == 0)
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-bar-chart fs-1 mb-2 text-secondary"></i>
+                            <p class="mb-0">Chưa có dữ liệu sinh viên để hiển thị biểu đồ phân bố.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="w-100" style="position: relative; height: 280px; max-width: 440px;">
+                            <canvas id="gradeDistributionChart"></canvas>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Academic Distribution Table -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="bi bi-table text-primary me-2"></i>Thống Kê Xếp Loại Học Tập
+                    </h5>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                        Tổng: @Model.TotalStudents sinh viên
+                    </span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" class="ps-4">Xếp loại</th>
+                                    <th scope="col">Thang điểm 10</th>
+                                    <th scope="col" class="text-end">Số lượng</th>
+                                    <th scope="col" style="min-width: 140px;">Tỷ lệ %</th>
+                                    <th scope="col" class="text-center pe-4">Huy hiệu</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.GradeDistribution)
+                                {
+                                    <tr>
+                                        <td class="ps-4 fw-semibold">
+                                            <span class="d-inline-block rounded-circle me-2" style="width: 10px; height: 10px; background-color: @item.ColorHex;"></span>
+                                            @item.Classification
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">@item.GpaRange</span>
+                                        </td>
+                                        <td class="text-end fw-bold">@item.Count</td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="progress flex-grow-1" style="height: 6px;">
+                                                    <div class="progress-bar" role="progressbar"
+                                                         style="width: @item.Percentage%; background-color: @item.ColorHex;"
+                                                         aria-valuenow="@item.Percentage" aria-valuemin="0" aria-valuemax="100">
+                                                    </div>
+                                                </div>
+                                                <span class="small fw-semibold text-secondary" style="min-width: 45px;">
+                                                    @item.Percentage.ToString("0.0")%
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center pe-4">
+                                            <span class="badge @item.BadgeClass">@item.Classification</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-group-divider bg-light">
+                                <tr class="fw-bold">
+                                    <td class="ps-4">Tổng cộng</td>
+                                    <td>0.0 - 10.0</td>
+                                    <td class="text-end">@Model.TotalStudents</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height: 6px;">
+                                                <div class="progress-bar bg-success" style="width: 100%;"></div>
+                                            </div>
+                                            <span class="small fw-semibold text-secondary" style="min-width: 45px;">100%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center pe-4">
+                                        <span class="badge bg-secondary">Toàn trường</span>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 3: Faculty Statistics & Top 5 Outstanding Students -->
+    <div class="row g-4">
+        <!-- Left Column: Faculty Statistics Table -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="bi bi-buildings-fill text-primary me-2"></i>Thống Kê Theo Khoa Đào Tạo
+                    </h5>
+                    <a asp-controller="Khoa" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                        Quản lý Khoa
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" class="ps-4">Khoa</th>
+                                    <th scope="col">Mã Khoa</th>
+                                    <th scope="col" class="text-center">Số lớp</th>
+                                    <th scope="col" class="text-end pe-4">Số sinh viên</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!Model.FacultyStats.Any())
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">
+                                            Chưa có dữ liệu Khoa đào tạo.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var faculty in Model.FacultyStats)
+                                    {
+                                        <tr>
+                                            <td class="ps-4 fw-semibold text-primary">
+                                                @faculty.TenKhoa
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-secondary border">@faculty.MaKhoa</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                                                    @faculty.ClassCount lớp
+                                                </span>
+                                            </td>
+                                            <td class="text-end pe-4 fw-bold">
+                                                @faculty.StudentCount <span class="fw-normal text-muted small">SV</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            @if (Model.FacultyStats.Any())
+                            {
+                                <tfoot class="table-group-divider bg-light">
+                                    <tr class="fw-bold">
+                                        <td class="ps-4">Tổng cộng</td>
+                                        <td>-</td>
+                                        <td class="text-center">@Model.FacultyStats.Sum(f => f.ClassCount) lớp</td>
+                                        <td class="text-end pe-4">@Model.FacultyStats.Sum(f => f.StudentCount) SV</td>
+                                    </tr>
+                                </tfoot>
+                            }
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Top 5 Outstanding Students -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="bi bi-trophy-fill text-warning me-2"></i>Top 5 Sinh Viên Xuất Sắc Nhất
+                    </h5>
+                    <a asp-controller="SinhVien" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                        Tất cả SV
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" class="ps-4 text-center" style="width: 50px;">Hạng</th>
+                                    <th scope="col">Mã SV</th>
+                                    <th scope="col">Họ và tên</th>
+                                    <th scope="col">Lớp</th>
+                                    <th scope="col" class="text-center">GPA</th>
+                                    <th scope="col" class="text-center pe-4">Xếp loại</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!Model.TopStudents.Any())
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4 text-muted">
+                                            Chưa có dữ liệu sinh viên.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    int rank = 1;
+                                    @foreach (var sv in Model.TopStudents)
+                                    {
+                                        <tr>
+                                            <td class="ps-4 text-center">
+                                                @if (rank == 1)
+                                                {
+                                                    <span class="badge rounded-pill bg-warning text-dark px-2">
+                                                        <i class="bi bi-trophy-fill me-1"></i>1
+                                                    </span>
+                                                }
+                                                else if (rank == 2)
+                                                {
+                                                    <span class="badge rounded-pill bg-secondary text-white px-2">2</span>
+                                                }
+                                                else if (rank == 3)
+                                                {
+                                                    <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2">3</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge rounded-pill bg-light text-dark border px-2">@rank</span>
+                                                }
+                                            </td>
+                                            <td class="fw-bold font-monospace">@sv.MaSV</td>
+                                            <td class="fw-semibold">
+                                                <a asp-controller="SinhVien" asp-action="Details" asp-route-id="@sv.Id" class="text-decoration-none text-dark d-flex align-items-center gap-2">
+                                                    @if (!string.IsNullOrEmpty(sv.HinhAnh))
+                                                    {
+                                                        <img src="@sv.HinhAnh" alt="@sv.HoTen" class="avatar-circle" style="width: 30px; height: 30px;" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="avatar-circle" style="width: 30px; height: 30px; font-size: 0.72rem; background-color: @QuanLySinhVien.Helpers.AvatarHelper.GetColorHex(sv.HoTen);">
+                                                            @QuanLySinhVien.Helpers.AvatarHelper.GetInitials(sv.HoTen)
+                                                        </span>
+                                                    }
+                                                    <span>@sv.HoTen</span>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span class="text-muted small">@(sv.Lop?.TenLop ?? "Chưa phân lớp")</span>
+                                            </td>
+                                            <td class="text-center fw-bold text-success">
+                                                @sv.DiemTrungBinh.ToString("0.00")
+                                            </td>
+                                            <td class="text-center pe-4">
+                                                <span class="@sv.HocLucBadgeClass">@sv.HocLuc</span>
+                                            </td>
+                                        </tr>
+                                        rank++;
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 4: Faculty Student Count Bar Chart -->
+    <div class="row g-4 mt-1">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="bi bi-bar-chart-fill text-primary me-2"></i>Biểu Đồ Quy Mô Sinh Viên Theo Khoa
+                    </h5>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@Model.TotalFaculties Khoa</span>
+                </div>
+                <div class="card-body p-4">
+                    @if (!Model.FacultyStats.Any())
+                    {
+                        <div class="text-center py-4 text-muted">Chưa có dữ liệu khoa để hiển thị biểu đồ.</div>
+                    }
+                    else
+                    {
+                        <div class="w-100" style="position: relative; height: 260px;">
+                            <canvas id="facultyBarChart"></canvas>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Chart.js CDN with cdnjs fallback -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        if (typeof Chart === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"><\/script>');
+        }
+    </script>
+    <script>
+        (function () {
+            let gradeChartInstance = null;
+            let facultyChartInstance = null;
+
+            function getThemeColors() {
+                const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                return {
+                    textColor: isDark ? '#e2e8f0' : '#334155',
+                    gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                    borderColor: isDark ? '#1e293b' : '#ffffff'
+                };
+            }
+
+            function renderCharts() {
+                if (typeof Chart === 'undefined') return;
+                const theme = getThemeColors();
+
+                // 1. Grade Distribution Doughnut Chart
+                const canvas = document.getElementById('gradeDistributionChart');
+                if (canvas) {
+                    const counts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GradeDistribution.Select(g => g.Count)));
+                    const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GradeDistribution.Select(g => g.Classification)));
+                    const colors = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GradeDistribution.Select(g => g.ColorHex)));
+                    const total = counts.reduce((acc, val) => acc + val, 0);
+
+                    if (total > 0) {
+                        if (gradeChartInstance) gradeChartInstance.destroy();
+                        gradeChartInstance = new Chart(canvas, {
+                            type: 'doughnut',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    data: counts,
+                                    backgroundColor: colors,
+                                    borderColor: theme.borderColor,
+                                    borderWidth: 2,
+                                    hoverOffset: 6
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom',
+                                        labels: {
+                                            color: theme.textColor,
+                                            boxWidth: 14,
+                                            padding: 16,
+                                            font: { size: 13 }
+                                        }
+                                    },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function (context) {
+                                                const count = context.raw || 0;
+                                                const pct = total > 0 ? ((count / total) * 100).toFixed(1) : '0.0';
+                                                return ' ' + context.label + ': ' + count + ' sinh viên (' + pct + '%)';
+                                            }
+                                        }
+                                    }
+                                },
+                                cutout: '60%'
+                            }
+                        });
+                    }
+                }
+
+                // 2. Faculty Bar Chart
+                const facultyCanvas = document.getElementById('facultyBarChart');
+                if (facultyCanvas) {
+                    const fLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.FacultyStats.Select(f => f.TenKhoa)));
+                    const fStudents = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.FacultyStats.Select(f => f.StudentCount)));
+                    const fClasses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.FacultyStats.Select(f => f.ClassCount)));
+
+                    if (fLabels.length > 0) {
+                        if (facultyChartInstance) facultyChartInstance.destroy();
+                        facultyChartInstance = new Chart(facultyCanvas, {
+                            type: 'bar',
+                            data: {
+                                labels: fLabels,
+                                datasets: [
+                                    {
+                                        label: 'Số sinh viên',
+                                        data: fStudents,
+                                        backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                                        borderRadius: 6
+                                    },
+                                    {
+                                        label: 'Số lớp học',
+                                        data: fClasses,
+                                        backgroundColor: 'rgba(14, 165, 233, 0.85)',
+                                        borderRadius: 6
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        labels: { color: theme.textColor }
+                                    }
+                                },
+                                scales: {
+                                    x: {
+                                        ticks: { color: theme.textColor },
+                                        grid: { display: false }
+                                    },
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: { color: theme.textColor, stepSize: 1 },
+                                        grid: { color: theme.gridColor }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', renderCharts);
+            } else {
+                renderCharts();
+            }
+
+            window.addEventListener('themeChanged', renderCharts);
+        })();
+    </script>
+}

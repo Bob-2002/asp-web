@@ -1,0 +1,226 @@
+@model QuanLySinhVien.Models.SinhVien
+@{
+    ViewData["Title"] = "Hồ sơ sinh viên: " + Model.HoTen;
+}
+
+<div class="print-only-header text-center border-bottom pb-3 mb-4">
+    <h4 class="fw-bold mb-1 text-uppercase">Phiếu Thông Tin Hồ Sơ Sinh Viên</h4>
+    <p class="text-muted small mb-0">Hệ thống Quản lý Sinh viên &amp; Đào tạo — Ngày in: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+</div>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1 text-primary d-flex align-items-center">
+            <i class="bi bi-person-badge-fill me-2 fs-3"></i>Hồ Sơ Chi Tiết Sinh Viên
+        </h2>
+        <p class="text-muted mb-0">
+            Mã sinh viên: <span class="badge bg-secondary font-monospace px-2 py-1">@Model.MaSV</span>
+            <span class="mx-2">•</span>
+            Lớp: <span class="fw-semibold text-dark">@(Model.Lop?.TenLop ?? "Chưa xếp lớp")</span>
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 no-print">
+        <button type="button" onclick="window.print()" class="btn btn-outline-primary rounded-pill px-3 fw-semibold shadow-sm">
+            <i class="bi bi-printer-fill me-1"></i>In hồ sơ
+        </button>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning rounded-pill px-3 fw-semibold shadow-sm">
+                <i class="bi bi-pencil me-1"></i>Chỉnh sửa
+            </a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger rounded-pill px-3 shadow-sm">
+                <i class="bi bi-trash me-1"></i>Xóa
+            </a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Danh sách
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Student Profile Card -->
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 text-center p-4 h-100">
+            <div class="mb-3">
+                @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                {
+                    <img src="@Model.HinhAnh" alt="@Model.HoTen" class="avatar-circle-lg img-thumbnail" />
+                }
+                else
+                {
+                    <div class="avatar-circle-lg" style="background-color: @QuanLySinhVien.Helpers.AvatarHelper.GetColorHex(Model.HoTen);">
+                        @QuanLySinhVien.Helpers.AvatarHelper.GetInitials(Model.HoTen)
+                    </div>
+                }
+            </div>
+
+            <h4 class="fw-bold text-dark mb-1">@Model.HoTen</h4>
+            <div class="mb-3">
+                <span class="badge bg-secondary-subtle text-secondary font-monospace px-3 py-1 fs-6">
+                    @Model.MaSV
+                </span>
+            </div>
+
+            <div class="p-3 bg-light rounded-3 mb-3 text-start">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small">Giới tính:</span>
+                    <span class="fw-semibold">
+                        @if (Model.GioiTinh == "Nam")
+                        {
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i class="bi bi-gender-male me-1"></i>Nam</span>
+                        }
+                        else if (Model.GioiTinh == "Nữ")
+                        {
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-gender-female me-1"></i>Nữ</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary">@Model.GioiTinh</span>
+                        }
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small">Ngày sinh:</span>
+                    <span class="fw-semibold text-dark">@Model.NgaySinh.ToString("dd/MM/yyyy")</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center @(Model.NgayCapNhat.HasValue ? "mb-2" : "")">
+                    <span class="text-muted small">Ngày tạo hồ sơ:</span>
+                    <span class="text-secondary small">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                @if (Model.NgayCapNhat.HasValue)
+                {
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Cập nhật gần nhất:</span>
+                        <span class="text-secondary small">@Model.NgayCapNhat.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                }
+            </div>
+
+            <!-- Grade summary badge box -->
+            <div class="card border border-2 border-primary-subtle rounded-3 p-3 bg-white">
+                <div class="small text-muted fw-semibold text-uppercase mb-1">Xếp loại Học lực</div>
+                <div class="mb-2">
+                    <span class="@Model.HocLucBadgeClass fs-5 px-3 py-1 rounded-pill fw-bold">
+                        @Model.HocLuc
+                    </span>
+                </div>
+                <div class="row text-center g-2 pt-2 border-top">
+                    <div class="col-4">
+                        <div class="small text-muted">Hệ 10</div>
+                        <div class="fw-bold text-primary font-monospace fs-5">@Model.DiemTrungBinh.ToString("0.00")</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="small text-muted">Hệ 4</div>
+                        <div class="fw-bold text-success font-monospace fs-5">@Model.DiemHe4.ToString("0.0")</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="small text-muted">Điểm chữ</div>
+                        <div class="fw-bold text-info font-monospace fs-5">@Model.DiemChu</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details and Organization Card -->
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title mb-0 fw-bold text-secondary">
+                    <i class="bi bi-info-circle me-2 text-primary"></i>Thông tin Liên hệ & Tổ chức Đào tạo
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-primary mb-3">
+                    <i class="bi bi-mortarboard me-2"></i>Tổ chức Đào tạo
+                </h6>
+                <div class="row g-3 mb-4 pb-3 border-bottom">
+                    <div class="col-sm-6">
+                        <div class="text-muted small fw-semibold">Lớp sinh hoạt</div>
+                        <div class="fw-bold fs-6 text-dark mt-1">
+                            @if (Model.Lop != null)
+                            {
+                                <a asp-controller="Lop" asp-action="Details" asp-route-id="@Model.Lop.Id" class="text-decoration-none text-primary">
+                                    <i class="bi bi-box-arrow-up-right me-1 small"></i>@Model.Lop.TenLop
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa xếp lớp</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="text-muted small fw-semibold">Khoa trực thuộc</div>
+                        <div class="fw-bold fs-6 text-dark mt-1">
+                            @if (Model.Lop?.Khoa != null)
+                            {
+                                <a asp-controller="Khoa" asp-action="Details" asp-route-id="@Model.Lop.Khoa.Id" class="text-decoration-none text-secondary">
+                                    <i class="bi bi-building me-1 text-primary"></i>@Model.Lop.Khoa.TenKhoa
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa phân khoa</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="text-muted small fw-semibold">Niên khóa</div>
+                        <div class="text-secondary fw-semibold mt-1">
+                            @(string.IsNullOrEmpty(Model.Lop?.NienKhoa) ? "—" : Model.Lop.NienKhoa)
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="text-muted small fw-semibold">Cố vấn học tập</div>
+                        <div class="text-secondary fw-semibold mt-1">
+                            @(string.IsNullOrEmpty(Model.Lop?.CoVanHocTap) ? "—" : Model.Lop.CoVanHocTap)
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-primary mb-3">
+                    <i class="bi bi-telephone-inbound me-2"></i>Thông tin Liên hệ Cá nhân
+                </h6>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="text-muted small fw-semibold">Email</div>
+                        <div class="mt-1">
+                            <a href="mailto:@Model.Email" class="text-primary text-decoration-none fw-semibold">
+                                <i class="bi bi-envelope me-1"></i>@Model.Email
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="text-muted small fw-semibold">Số điện thoại</div>
+                        <div class="fw-semibold text-dark mt-1">
+                            @if (!string.IsNullOrEmpty(Model.SoDienThoai))
+                            {
+                                <a href="tel:@Model.SoDienThoai" class="text-dark text-decoration-none">
+                                    <i class="bi bi-telephone me-1 text-muted"></i>@Model.SoDienThoai
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa cập nhật</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="text-muted small fw-semibold">Địa chỉ thường trú</div>
+                        <div class="text-secondary mt-1">
+                            <i class="bi bi-geo-alt me-1 text-danger"></i>
+                            @(string.IsNullOrEmpty(Model.DiaChi) ? "Chưa cập nhật địa chỉ" : Model.DiaChi)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,94 @@
+@model QuanLySinhVien.ViewModels.KhoaFormViewModel
+@{
+    ViewData["Title"] = "Thêm mới Khoa";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="mb-0 fw-bold d-flex align-items-center">
+                    <i class="bi bi-building-add me-2"></i>Thêm Mới Khoa Đào Tạo
+                </h4>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="MaKhoa" class="form-label fw-semibold text-secondary">
+                                Mã Khoa <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-tag-fill text-muted"></i></span>
+                                <input asp-for="MaKhoa" class="form-control" placeholder="Ví dụ: CNTT, KTKD..." autofocus />
+                            </div>
+                            <span asp-validation-for="MaKhoa" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="TenKhoa" class="form-label fw-semibold text-secondary">
+                                Tên Khoa <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-buildings text-muted"></i></span>
+                                <input asp-for="TenKhoa" class="form-control" placeholder="Ví dụ: Khoa Công nghệ Thông tin" />
+                            </div>
+                            <span asp-validation-for="TenKhoa" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="MoTa" class="form-label fw-semibold text-secondary">Mô tả khoa</label>
+                            <textarea asp-for="MoTa" class="form-control" rows="3" placeholder="Nhập mục tiêu đào tạo, chuyên ngành hoặc giới thiệu sơ lược về khoa..."></textarea>
+                            <span asp-validation-for="MoTa" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="NgayThanhLap" class="form-label fw-semibold text-secondary">Ngày thành lập</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-calendar-event text-muted"></i></span>
+                                <input asp-for="NgayThanhLap" class="form-control" type="date" />
+                            </div>
+                            <span asp-validation-for="NgayThanhLap" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Email" class="form-label fw-semibold text-secondary">Email liên hệ</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+                                <input asp-for="Email" class="form-control" placeholder="khoa@qlsv.edu.vn" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="SoDienThoai" class="form-label fw-semibold text-secondary">Số điện thoại</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-telephone text-muted"></i></span>
+                                <input asp-for="SoDienThoai" class="form-control" placeholder="0243123456" />
+                            </div>
+                            <span asp-validation-for="SoDienThoai" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">
+                            <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm">
+                            <i class="bi bi-check-circle me-1"></i>Lưu thông tin Khoa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

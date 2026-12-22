@@ -1,0 +1,11 @@
+# Documents / Reports (keep local only)
+*.docx
+*.doc
+*.pdf
+
+# Build artifacts / IDE
+bin/
+obj/
+.vs/
+*.user
+TestResults/

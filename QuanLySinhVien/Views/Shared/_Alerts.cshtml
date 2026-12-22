@@ -1,0 +1,43 @@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm mb-4 alert-auto-dismiss rounded-3 border-0 border-start border-4 border-success" role="alert">
+        <i class="bi bi-check-circle-fill fs-5 me-2 flex-shrink-0"></i>
+        <div class="flex-grow-1 fw-medium">
+            @TempData["SuccessMessage"]
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm mb-4 alert-auto-dismiss rounded-3 border-0 border-start border-4 border-danger" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-5 me-2 flex-shrink-0"></i>
+        <div class="flex-grow-1 fw-medium">
+            @TempData["ErrorMessage"]
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["WarningMessage"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show d-flex align-items-center shadow-sm mb-4 alert-auto-dismiss rounded-3 border-0 border-start border-4 border-warning" role="alert">
+        <i class="bi bi-exclamation-circle-fill fs-5 me-2 flex-shrink-0"></i>
+        <div class="flex-grow-1 fw-medium">
+            @TempData["WarningMessage"]
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["InfoMessage"] != null)
+{
+    <div class="alert alert-info alert-dismissible fade show d-flex align-items-center shadow-sm mb-4 alert-auto-dismiss rounded-3 border-0 border-start border-4 border-info" role="alert">
+        <i class="bi bi-info-circle-fill fs-5 me-2 flex-shrink-0"></i>
+        <div class="flex-grow-1 fw-medium">
+            @TempData["InfoMessage"]
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}

@@ -1,0 +1,17 @@
+# Build artifacts
+bin/
+obj/
+.vs/
+*.user
+
+# Test outputs
+TestResults/
+
+# SQLite temp / backup / test databases
+*.db-shm
+*.db-wal
+*.bak
+TestDb_*.db
+
+# Uploaded user files
+wwwroot/uploads/

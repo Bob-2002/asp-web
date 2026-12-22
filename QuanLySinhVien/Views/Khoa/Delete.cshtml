@@ -1,0 +1,90 @@
+@model QuanLySinhVien.Models.Khoa
+@{
+    ViewData["Title"] = "Xác nhận xóa Khoa";
+    var hasClasses = Model.Lops != null && Model.Lops.Any();
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-danger text-white py-3">
+                <h4 class="mb-0 fw-bold d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Xác Nhận Xóa Khoa Đào Tạo
+                </h4>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                @if (hasClasses)
+                {
+                    <div class="alert alert-danger d-flex align-items-start mb-4 shadow-sm" role="alert">
+                        <i class="bi bi-shield-x flex-shrink-0 fs-3 me-3"></i>
+                        <div>
+                            <h5 class="alert-heading fw-bold mb-1">Cảnh báo: Không thể xóa Khoa này!</h5>
+                            <p class="mb-2">
+                                Khoa <strong>@Model.TenKhoa</strong> hiện có <strong>@Model.SoLuongLop</strong> lớp học trực thuộc với tổng cộng <strong>@Model.SoLuongSinhVien</strong> sinh viên.
+                            </p>
+                            <p class="mb-0 small text-danger-emphasis">
+                                Theo chính sách bảo toàn dữ liệu đào tạo, bạn phải chuyển các lớp học sang khoa khác hoặc giải thể các lớp trực thuộc trước khi có thể xóa khoa này.
+                            </p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning d-flex align-items-center mb-4 shadow-sm" role="alert">
+                        <i class="bi bi-exclamation-circle-fill flex-shrink-0 fs-4 me-3"></i>
+                        <div>
+                            Bạn có chắc chắn muốn xóa khoa <strong>@Model.TenKhoa</strong>? Hành động này sẽ xóa hoàn toàn bản ghi khỏi hệ thống và không thể khôi phục.
+                        </div>
+                    </div>
+                }
+
+                <div class="card bg-light border-0 rounded-3 p-3 mb-4">
+                    <h6 class="fw-bold text-secondary mb-3 border-bottom pb-2">Thông tin khoa sẽ xóa:</h6>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4 text-muted">Mã Khoa:</dt>
+                        <dd class="col-sm-8 fw-bold text-dark font-monospace">@Model.MaKhoa</dd>
+
+                        <dt class="col-sm-4 text-muted">Tên Khoa:</dt>
+                        <dd class="col-sm-8 fw-bold text-dark">@Model.TenKhoa</dd>
+
+                        <dt class="col-sm-4 text-muted">Số lớp trực thuộc:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge @(hasClasses ? "bg-danger" : "bg-secondary")">@Model.SoLuongLop lớp</span>
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted">Tổng sinh viên:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge @(Model.SoLuongSinhVien > 0 ? "bg-danger" : "bg-secondary")">@Model.SoLuongSinhVien sinh viên</span>
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted">Email liên hệ:</dt>
+                        <dd class="col-sm-8 text-secondary">@(Model.Email ?? "—")</dd>
+                    </dl>
+                </div>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">
+                            <i class="bi bi-arrow-left me-1"></i>Hủy và Quay lại
+                        </a>
+                        @if (hasClasses)
+                        {
+                            <button type="submit" class="btn btn-danger px-4 py-2 rounded-pill fw-semibold shadow-sm" disabled title="Không thể xóa khi có lớp trực thuộc">
+                                <i class="bi bi-trash-fill me-1"></i>Xóa Khoa (Bị khóa)
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="btn btn-danger px-4 py-2 rounded-pill fw-semibold shadow-sm">
+                                <i class="bi bi-trash-fill me-1"></i>Xác nhận Xóa Khoa
+                            </button>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+@model QuanLySinhVien.Models.SinhVien
+@{
+    ViewData["Title"] = "Xác nhận xóa sinh viên: " + Model.HoTen;
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-danger text-white py-3">
+                <h4 class="mb-0 fw-bold d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Xác Nhận Xóa Sinh Viên
+                </h4>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="alert alert-warning d-flex align-items-center mb-4 shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-circle-fill flex-shrink-0 fs-3 me-3 text-warning"></i>
+                    <div>
+                        Bạn có chắc chắn muốn xóa hồ sơ sinh viên <strong>@Model.HoTen</strong> (Mã SV: <strong>@Model.MaSV</strong>)?
+                        Hành động này sẽ xóa vĩnh viễn toàn bộ dữ liệu học tập và thông tin liên quan khỏi hệ thống và không thể khôi phục.
+                    </div>
+                </div>
+
+                <div class="card bg-light border-0 rounded-3 p-3 mb-4">
+                    <h6 class="fw-bold text-secondary mb-3 border-bottom pb-2">Thông tin sinh viên sẽ bị xóa:</h6>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4 text-muted">Mã Sinh viên:</dt>
+                        <dd class="col-sm-8 fw-bold text-dark font-monospace">@Model.MaSV</dd>
+
+                        <dt class="col-sm-4 text-muted">Họ và tên:</dt>
+                        <dd class="col-sm-8 fw-bold text-dark">@Model.HoTen</dd>
+
+                        <dt class="col-sm-4 text-muted">Ngày sinh:</dt>
+                        <dd class="col-sm-8 text-secondary">@Model.NgaySinh.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4 text-muted">Giới tính:</dt>
+                        <dd class="col-sm-8 text-secondary">@Model.GioiTinh</dd>
+
+                        <dt class="col-sm-4 text-muted">Lớp học:</dt>
+                        <dd class="col-sm-8 text-secondary">@(Model.Lop?.TenLop ?? "—")</dd>
+
+                        <dt class="col-sm-4 text-muted">Khoa trực thuộc:</dt>
+                        <dd class="col-sm-8 text-secondary">@(Model.Lop?.Khoa?.TenKhoa ?? "—")</dd>
+
+                        <dt class="col-sm-4 text-muted">Email:</dt>
+                        <dd class="col-sm-8 text-secondary">@Model.Email</dd>
+
+                        <dt class="col-sm-4 text-muted">Điểm trung bình:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-light text-dark border font-monospace px-2 py-1 fw-bold">@Model.DiemTrungBinh.ToString("0.00")</span>
+                            <span class="@Model.HocLucBadgeClass rounded-pill px-2 py-1 ms-1">@Model.HocLuc</span>
+                        </dd>
+                    </dl>
+                </div>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">
+                            <i class="bi bi-arrow-left me-1"></i>Hủy và Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-danger px-4 py-2 rounded-pill fw-semibold shadow-sm">
+                            <i class="bi bi-trash-fill me-1"></i>Xác nhận Xóa Sinh viên
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,173 @@
+@model QuanLySinhVien.Models.Lop
+@{
+    ViewData["Title"] = "Chi tiết Lớp " + Model.TenLop;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1 text-primary d-flex align-items-center">
+            <i class="bi bi-mortarboard me-2 fs-3"></i>@Model.TenLop
+        </h2>
+        <p class="text-muted mb-0">
+            Mã lớp: <span class="badge bg-secondary font-monospace px-2 py-1">@Model.MaLop</span>
+            @if (Model.Khoa != null)
+            {
+                <span class="ms-2">
+                    Khoa: <a asp-controller="Khoa" asp-action="Details" asp-route-id="@Model.Khoa.Id" class="text-primary text-decoration-none fw-semibold">
+                        @Model.Khoa.TenKhoa
+                    </a>
+                </span>
+            }
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning rounded-pill px-3 fw-semibold shadow-sm">
+                <i class="bi bi-pencil me-1"></i>Chỉnh sửa
+            </a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Danh sách Lớp
+        </a>
+    </div>
+</div>
+
+<!-- Class Summary Card -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+        <div class="row g-3">
+            <div class="col-sm-6 col-md-3">
+                <div class="text-muted small fw-semibold">Khoa trực thuộc</div>
+                <div class="fw-bold text-dark fs-6 mt-1">
+                    @(Model.Khoa?.TenKhoa ?? "Chưa phân khoa")
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="text-muted small fw-semibold">Niên khóa</div>
+                <div class="fw-bold text-dark fs-6 mt-1">
+                    @(string.IsNullOrEmpty(Model.NienKhoa) ? "Chưa cập nhật" : Model.NienKhoa)
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="text-muted small fw-semibold">Cố vấn học tập</div>
+                <div class="fw-bold text-dark fs-6 mt-1">
+                    @(string.IsNullOrEmpty(Model.CoVanHocTap) ? "Chưa phân công" : Model.CoVanHocTap)
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="text-muted small fw-semibold">Sĩ số & Điểm TB Lớp</div>
+                <div class="d-flex align-items-center gap-2 mt-1">
+                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill px-2 py-1 fw-bold">
+                        @Model.SoLuongSinhVien SV
+                    </span>
+                    @if (Model.DiemTrungBinhLop.HasValue)
+                    {
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1 fw-bold font-monospace">
+                            ĐTB: @Model.DiemTrungBinhLop.Value.ToString("0.00")
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student List in this Class -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0 fw-bold text-secondary">
+            <i class="bi bi-people-fill me-2 text-primary"></i>Danh sách Sinh viên trong lớp (@Model.SinhViens.Count)
+        </h5>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="SinhVien" asp-action="Create" class="btn btn-outline-primary btn-sm rounded-pill">
+                <i class="bi bi-person-plus me-1"></i>Thêm Sinh viên
+            </a>
+        }
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.SinhViens.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-people display-4 text-muted mb-2 d-block"></i>
+                <p class="text-muted mb-0">Hiện chưa có sinh viên nào ghi danh trong lớp học này.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-secondary text-uppercase fw-bold">
+                        <tr>
+                            <th class="ps-4">Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th>Giới tính</th>
+                            <th>Ngày sinh</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th class="text-center">ĐTB (Hệ 10)</th>
+                            <th class="text-center">ĐTB (Hệ 4)</th>
+                            <th class="text-center">Học lực</th>
+                            <th class="text-center pe-4">Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sv in Model.SinhViens.OrderBy(s => s.MaSV))
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold font-monospace">
+                                    <span class="badge bg-light text-dark border">@sv.MaSV</span>
+                                </td>
+                                <td>
+                                    <a asp-controller="SinhVien" asp-action="Details" asp-route-id="@sv.Id" class="fw-bold text-decoration-none text-dark hover-primary">
+                                        @sv.HoTen
+                                    </a>
+                                </td>
+                                <td>
+                                    @if (sv.GioiTinh == "Nam")
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Nam</span>
+                                    }
+                                    else if (sv.GioiTinh == "Nữ")
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Nữ</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary">Khác</span>
+                                    }
+                                </td>
+                                <td>@sv.NgaySinh.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <a href="mailto:@sv.Email" class="text-decoration-none text-muted small">
+                                        @sv.Email
+                                    </a>
+                                </td>
+                                <td class="small text-muted">
+                                    @(sv.SoDienThoai ?? "—")
+                                </td>
+                                <td class="text-center font-monospace fw-bold">
+                                    @sv.DiemTrungBinh.ToString("0.00")
+                                </td>
+                                <td class="text-center font-monospace text-muted">
+                                    @sv.DiemHe4.ToString("0.0")
+                                </td>
+                                <td class="text-center">
+                                    <span class="@sv.HocLucBadgeClass rounded-pill px-3 py-1 fw-bold">
+                                        @sv.HocLuc
+                                    </span>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <a asp-controller="SinhVien" asp-action="Details" asp-route-id="@sv.Id" class="btn btn-sm btn-outline-info rounded-pill px-2 py-1" title="Chi tiết Sinh viên">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

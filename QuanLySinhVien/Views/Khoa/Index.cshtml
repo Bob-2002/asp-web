@@ -1,0 +1,140 @@
+@model IEnumerable<QuanLySinhVien.ViewModels.KhoaListItemViewModel>
+@{
+    ViewData["Title"] = "Quản lý Khoa Đào tạo";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1 text-primary d-flex align-items-center">
+            <i class="bi bi-buildings-fill me-2 fs-3"></i>Danh sách Khoa Đào tạo
+        </h2>
+        <p class="text-muted mb-0">Quản lý cơ cấu các đơn vị đào tạo, phòng ban chuyên môn và lớp học trực thuộc</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <div>
+            <a asp-action="Create" class="btn btn-primary shadow-sm px-4 py-2 rounded-pill fw-semibold">
+                <i class="bi bi-plus-circle me-1"></i>Thêm mới Khoa
+            </a>
+        </div>
+    }
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0 fw-bold text-secondary">
+            <i class="bi bi-table me-2 text-primary"></i>Danh mục các Khoa (@Model.Count())
+        </h5>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+            Tổng cộng: @Model.Count() khoa
+        </span>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox display-4 text-muted mb-3 d-block"></i>
+                <p class="text-muted fw-semibold mb-2">Chưa có khoa nào trong hệ thống.</p>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Create" class="btn btn-primary btn-sm rounded-pill">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm khoa đầu tiên
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-uppercase text-secondary small fw-bold">
+                        <tr>
+                            <th class="ps-4">Mã Khoa</th>
+                            <th>Tên Khoa</th>
+                            <th>Ngày thành lập</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th class="text-center">Số lớp</th>
+                            <th class="text-center">Tổng sinh viên</th>
+                            <th class="text-center pe-4" style="min-width: 180px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold">
+                                    <span class="badge bg-secondary-subtle text-secondary font-monospace px-2 py-1">@item.MaKhoa</span>
+                                </td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold text-decoration-none text-dark hover-primary">
+                                        @item.TenKhoa
+                                    </a>
+                                    @if (!string.IsNullOrEmpty(item.MoTa))
+                                    {
+                                        <div class="text-muted small text-truncate" style="max-width: 280px;" title="@item.MoTa">
+                                            @item.MoTa
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @(item.NgayThanhLap.HasValue ? item.NgayThanhLap.Value.ToString("dd/MM/yyyy") : "—")
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.Email))
+                                    {
+                                        <a href="mailto:@item.Email" class="text-decoration-none text-muted small">
+                                            <i class="bi bi-envelope me-1 text-primary"></i>@item.Email
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.SoDienThoai))
+                                    {
+                                        <span class="text-muted small">
+                                            <i class="bi bi-telephone me-1 text-success"></i>@item.SoDienThoai
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill px-3 py-1 fw-bold">
+                                        @item.SoLuongLop lớp
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle rounded-pill px-3 py-1 fw-bold">
+                                        @item.SoLuongSinhVien sinh viên
+                                    </span>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <div class="btn-group btn-group-sm shadow-sm" role="group">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info" title="Xem chi tiết">
+                                            <i class="bi bi-eye"></i> Chi tiết
+                                        </a>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil"></i> Sửa
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i> Xóa
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
